@@ -16,7 +16,8 @@ All of these need one verified hello first. Unless a section says otherwise, the
 | Codex, carrying messages through this skill | reads the skill correctly; the call itself is not tried yet |
 | Codex with Argon as its own model | not directly: Codex needs the Responses API, and Google's OpenAI-compatible address answers 404 for it |
 | An API key that is not bound to a service account | refused by Google, and `argon.py` says why |
-| An API key bound to a service account | documented by Google; not tried by us yet |
+| An API key bound to a service account | works in `argon.py`, `serve`, Gemini CLI and the Python SDK, without gcloud or a login |
+| The same key typed straight into an OpenAI-compatible app | refused: such apps send it as a bearer token, which Google does not take. Use `serve` |
 | Windows, Linux | not tried yet |
 
 ## Hermes Agent
@@ -116,15 +117,26 @@ python3 <skill>/scripts/argon.py doctor --key-env VERTEX_AI_API_KEY
 python3 <skill>/scripts/argon.py say "MESSAGE" --chat novel --key-env VERTEX_AI_API_KEY
 ```
 
-The key already belongs to a project, and that project pays. `serve` also takes `--key-env`, together with `--project PROJECT_ID`.
+The key already belongs to a project, and that project pays. `serve` also takes `--key-env`, together with `--project PROJECT_ID`; it is the way to use the key in other chat apps.
+
+For Gemini CLI, put the key in `GOOGLE_API_KEY` and set `GOOGLE_GENAI_USE_VERTEXAI=true`. Clear `GEMINI_API_KEY` and `GOOGLE_CLOUD_PROJECT` for that session.
 
 In code, Google's SDK looks for the key by itself in the variable `GOOGLE_API_KEY`, so it never has to appear in the code. Use `genai.Client(vertexai=True)` in the example above, without project and location.
 
 Which keys work:
 
-- **Bound to a service account:** the kind Google describes for this platform. The service account needs the role `roles/aiplatform.user`.
+- **Bound to a service account:** the kind Google describes for this platform. The service account needs the role `roles/aiplatform.user`. Ours began with `AQ.`; the refused, unbound one began with `AIza`.
 - **Not bound:** refused with `API keys are not supported by this API`. We tried one. Many older keys are like this.
 - **From AI Studio:** refused in the same way. It opens the Gemini API, where Argon no longer lives.
 - **From free express mode:** Google's list of express models does not include Argon.
 
-If the key is refused, use the login. Making a new bound key takes more permissions, and anyone who gets hold of such a key can spend with it. Creating one is the person's decision.
+If the key is refused, use the login; for most people it is quicker. Anyone who gets hold of a bound key can spend with it, so making one is the person's decision. If they want one, in a project they own:
+
+```bash
+gcloud iam service-accounts create argon-key --project=PROJECT_ID
+gcloud projects add-iam-policy-binding PROJECT_ID --member="serviceAccount:argon-key@PROJECT_ID.iam.gserviceaccount.com" --role=roles/aiplatform.user --condition=None
+```
+
+The key itself is best made by the person at <https://console.cloud.google.com/apis/credentials>, so that it never passes through the chat: **Create credentials**, **API key**, tick **Authenticate API calls through a service account**, choose `argon-key`, and restrict the key to the Vertex AI / Gemini Enterprise Agent Platform API. The gcloud command for this prints the key on the screen.
+
+A new role needs a few minutes to take effect. Until then Argon answers with 403 `aiplatform.endpoints.predict denied`; wait and try again. In a company organization, a default policy may forbid such keys. Use the login there.

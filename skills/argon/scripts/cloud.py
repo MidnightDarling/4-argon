@@ -149,7 +149,8 @@ def explain(status: int, body: str) -> ArgonError:
     elif "BILLING_DISABLED" in reasons or "billing" in message.lower():
         fix = "Link a billing account to this project: https://console.cloud.google.com/billing/projects"
     elif status == 403:
-        fix = "This account needs the role roles/aiplatform.user on the project."
+        fix = ("This account or key needs the role roles/aiplatform.user on the project. "
+               "If it was granted just now, wait a few minutes and try again.")
     elif status == 404:
         fix = ("Use the location global. If that also fails, look at the retirement date: "
                "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions")

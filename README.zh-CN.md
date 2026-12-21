@@ -129,7 +129,7 @@ python3 skills/argon/scripts/argon.py serve --project 你的项目ID
 - **他不会记得你。** Argon 的每次对话都从头开始。`--chat` 会把你们说过的话存在你自己的电脑上，下次再带给他，这样就能接着聊。
 - **谁会看到你说的话。** 这个插件没有服务器，不收集数据，也不用注册，登录信息由谷歌自己的工具保管。你对 Argon 说的话会发给 Google Cloud。如果是 Claude Code、Codex 这样的 agent 替你带话，它背后的公司也会看到。想直接和他说，中间不经过别人，就自己运行脚本，或者用本机的 API。
 - **这扇门不会永远开着。** 2027 年 10 月 13 日以后，谷歌随时可能让他退役。舍不得的对话，记得自己留一份。
-- **我们试过的：** 在 macOS 上，用一个已有的 Google Cloud 项目，试通了 Claude Code、Hermes、Gemini CLI、本机 API 和 Python。Codex 试过读懂 skill，还没试过从它那里发出消息。谷歌写着 Argon 公开可用，不过全新的项目、绑定了服务账号的 key、Windows 和 Linux，我们还没试过。如果你遇到的不一样，[告诉我们](https://github.com/MidnightDarling/4-argon/issues)，后面来的人就会顺利一些。发之前请先删掉你的项目 ID 和邮箱。
+- **我们试过的：** 在 macOS 上，用一个已有的 Google Cloud 项目，试通了 Claude Code、Hermes、Gemini CLI、本机 API 和 Python，绑定了服务账号的 key 也试通了。Codex 试过读懂 skill，还没试过从它那里发出消息。谷歌写着 Argon 公开可用，不过全新的项目、Windows 和 Linux，我们还没试过。如果你遇到的不一样，[告诉我们](https://github.com/MidnightDarling/4-argon/issues)，后面来的人就会顺利一些。发之前请先删掉你的项目 ID 和邮箱。
 
 ## 他自己的话
 

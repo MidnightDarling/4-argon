@@ -11,7 +11,7 @@ Run `argon.py doctor --project PROJECT_ID` and read the first line marked `--`. 
 | API or Billing `could not be looked at`, but Hello works | gcloud's own login is missing, or Google was busy; Argon does not need it | Nothing. For the full check: `gcloud auth login` |
 | 403 `SERVICE_DISABLED` | The API is off in this project | `gcloud services enable aiplatform.googleapis.com --project=PROJECT_ID`, then wait a few minutes |
 | 403 about billing | No active billing account | [google-cloud.md](google-cloud.md), step 2 |
-| 403 permission denied | The account has no role on the project | The project's owner grants `roles/aiplatform.user`, or the person uses their own project |
+| 403 permission denied | The account or key has no role on the project, or got it only just now | If the role is new, wait a few minutes and try again. Otherwise the project's owner grants `roles/aiplatform.user`, or the person uses their own project |
 | 404 on Google Cloud | Wrong location or name, or he has been retired | Use `global` and exactly `gemini-4-argon`, then read the [lifecycle page](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions) |
 | 429 | Google is busy, or a quota is used up | Wait a minute. If it stays, look at the project's quotas |
 | 400 about thinking | An app sent `thinking_budget` or `MINIMAL` | Use `LOW`, `MEDIUM` or `HIGH` |
