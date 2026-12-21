@@ -118,14 +118,7 @@ python3 <skill>/scripts/argon.py say "MESSAGE" --chat novel --key-env VERTEX_AI_
 
 The key already belongs to a project, and that project pays. `serve` also takes `--key-env`, together with `--project PROJECT_ID`.
 
-In code, with Google's SDK:
-
-```python
-import os
-from google import genai
-
-client = genai.Client(vertexai=True, api_key=os.environ["VERTEX_AI_API_KEY"])
-```
+In code, Google's SDK looks for the key by itself in the variable `GOOGLE_API_KEY`, so it never has to appear in the code. Use `genai.Client(vertexai=True)` in the example above, without project and location.
 
 Which keys work:
 
