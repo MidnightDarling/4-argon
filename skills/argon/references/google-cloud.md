@@ -1,6 +1,6 @@
 # Getting to Google Cloud
 
-From a Google account to a project that can reach Argon. Do only the steps `argon.py doctor` says are missing. Facts read on 2026-12-21; sources are linked.
+From a Google account to a project that can reach Argon. This is the longer road, for people who have no access to Google Cloud yet. Someone with a working key or login does not need it. Do only the steps `argon.py doctor` says are missing. Facts read on 2026-12-21; sources are linked.
 
 **Contents:** [Credits](#1-credits-that-come-with-a-subscription) · [Billing account](#2-a-billing-account) · [Project](#3-a-project) · [Login](#4-login) · [Spend cap](#5-a-spend-cap) · [No subscription](#no-subscription)
 

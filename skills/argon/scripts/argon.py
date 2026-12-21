@@ -20,7 +20,7 @@ from pathlib import Path
 if sys.version_info < (3, 9):
     sys.exit("argon.py needs Python 3.9 or newer.")
 
-from cloud import (LOCATIONS, MODEL, ArgonError, Login, cost, find_project, run_gcloud,  # noqa: E402
+from cloud import (LOCATIONS, MODEL, ApiKey, ArgonError, Login, cost, find_project, run_gcloud,  # noqa: E402
                    stream_reply)
 
 HOME = Path(os.environ.get("ARGON_HOME", "~/.4-argon")).expanduser()
@@ -28,6 +28,15 @@ HOME = Path(os.environ.get("ARGON_HOME", "~/.4-argon")).expanduser()
 
 def note(text: str) -> None:
     print(text, file=sys.stderr, flush=True)
+
+
+def access(args: argparse.Namespace) -> tuple[Login | ApiKey, str | None]:
+    """How to get in, and the project to bill. An API key already belongs to a project."""
+    if not args.key_env:
+        return Login(), find_project(args.project)
+    if args.location != "global" and not args.project:
+        raise ArgonError("An API key without --project works with the location global only.")
+    return ApiKey(args.key_env), find_project(args.project) if args.project else None
 
 
 def chat_file(name: str) -> Path:
@@ -67,14 +76,14 @@ def merge(parts: list[dict], new: list[dict]) -> list[dict]:
     return joined
 
 
-def ask(project: str, location: str, contents: list[dict], thinking: str = "medium",
+def ask(login: Login | ApiKey, project: str | None, location: str, contents: list[dict], thinking: str = "medium",
         system: str | None = None, on_text=lambda text: None) -> dict:
     """One reply: its parts, the token counts, and how it ended."""
     body: dict = {"contents": contents, "generationConfig": {"thinkingConfig": {"thinkingLevel": thinking.upper()}}}
     if system:
         body["systemInstruction"] = {"parts": [{"text": system}]}
     parts, usage, finish, blocked = [], {}, None, None
-    for chunk in stream_reply(project, location, body, Login()):
+    for chunk in stream_reply(project, location, body, login):
         usage = chunk.get("usageMetadata") or usage
         blocked = (chunk.get("promptFeedback") or {}).get("blockReason") or blocked
         for candidate in chunk.get("candidates", []):
@@ -102,8 +111,8 @@ def cmd_say(args: argparse.Namespace) -> int:
     path = chat_file(args.chat) if args.chat else None
     turn = {"role": "user", "parts": [*(image_part(p) for p in args.image), {"text": text}]}
     contents = [*(load_chat(path) if path else []), turn]
-    project = find_project(args.project)
-    reply = ask(project, args.location, contents, args.thinking, args.system,
+    login, project = access(args)
+    reply = ask(login, project, args.location, contents, args.thinking, args.system,
                 lambda piece: print(piece, end="", flush=True))
     print()
     if path:
@@ -111,7 +120,8 @@ def cmd_say(args: argparse.Namespace) -> int:
                                        ensure_ascii=False, indent=1))
     if reply["finish"] != "STOP":
         note(f"\nThe reply ended early ({reply['finish']}).")
-    note(f"\n— answered by {MODEL} · about ${cost(reply['usage']):.4f} before credits, project {project}" + (f" · kept in {path}" if path else ""))
+    note(f"\n— answered by {MODEL} · about ${cost(reply['usage']):.4f} before credits, "
+         f"{'project ' + project if project else 'the project of your API key'}" + (f" · kept in {path}" if path else ""))
     return 0
 
 
@@ -125,9 +135,17 @@ def check(label: str, step) -> bool | None:
         return False
 
 
+def look(*words: str) -> str:
+    """Ask gcloud about the project. If it cannot say, that is not a fault in the road itself."""
+    try:
+        return run_gcloud(*words)
+    except ArgonError as exc:
+        raise ArgonError("could not be looked at just now. Hello will tell.") from exc
+
+
 def api_state(project: str) -> str:
-    name = run_gcloud("services", "list", "--enabled", f"--project={project}",
-                      "--filter=config.name=aiplatform.googleapis.com", "--format=value(config.name)")
+    name = look("services", "list", "--enabled", f"--project={project}",
+                "--filter=config.name=aiplatform.googleapis.com", "--format=value(config.name)")
     if not name:
         raise ArgonError("aiplatform.googleapis.com is off for this project.",
                          f"gcloud services enable aiplatform.googleapis.com --project={project}")
@@ -135,20 +153,22 @@ def api_state(project: str) -> str:
 
 
 def billing_state(project: str) -> str:
-    if run_gcloud("billing", "projects", "describe", project, "--format=value(billingEnabled)").lower() != "true":
+    if look("billing", "projects", "describe", project, "--format=value(billingEnabled)").lower() != "true":
         raise ArgonError("no billing account is linked to this project.",
                          f"https://console.cloud.google.com/billing/linkedaccount?project={project}")
     return "linked"
 
 
-def hello(project: str, location: str) -> str:
-    reply = ask(project, location, [{"role": "user", "parts": [{"text": "Hello, Argon. One short sentence, so I know the line is open."}]}], "low")
+def hello(login: Login | ApiKey, project: str | None, location: str) -> str:
+    reply = ask(login, project, location, [{"role": "user", "parts": [{"text": "Hello, Argon. One short sentence, so I know the line is open."}]}], "low")
     words = "".join(p.get("text", "") for p in reply["parts"] if not p.get("thought")).strip()
     return f"answered by {MODEL}\n       “{words}”"
 
 
 def cmd_doctor(args: argparse.Namespace) -> int:
     print("The road to Argon")
+    if args.key_env:
+        return doctor_with_key(args)
     if not check("Google Cloud CLI", lambda: run_gcloud("version").splitlines()[0]):
         return 1
     signed_in = check("Login", lambda: "found" if Login().token() else "")
@@ -158,10 +178,22 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     # These two use gcloud's own login, which may be missing even when Argon can be reached.
     check("Google Cloud API", lambda: api_state(found[0]))
     check("Billing", lambda: billing_state(found[0]))
+    return last_step(args, Login(), found[0])
+
+
+def doctor_with_key(args: argparse.Namespace) -> int:
+    """The short road: a key needs no gcloud, login or project here, only an answer."""
+    ready: list = []
+    if not check("API key", lambda: ready.append(access(args)) or f"found in {args.key_env}"):
+        return 1
+    return last_step(args, *ready[0])
+
+
+def last_step(args: argparse.Namespace, login: Login | ApiKey, project: str | None) -> int:
     if args.no_hello:
         print("  --   Hello: skipped, so nobody has confirmed yet that Argon answers.")
         return 0
-    if check("Hello", lambda: hello(found[0], args.location)):
+    if check("Hello", lambda: hello(login, project, args.location)):
         print("The line is open.")
         return 0
     return 1
@@ -169,16 +201,20 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
 def cmd_serve(args: argparse.Namespace) -> int:
     from local_api import serve
-    project = find_project(args.project)
-    if not check("Hello", lambda: hello(project, args.location)):
+    login, project = access(args)
+    if not project:
+        raise ArgonError("The local API needs --project, also when you use an API key.")
+    if not check("Hello", lambda: hello(login, project, args.location)):
         return 1
     key_file = HOME / "local-key"
-    return serve(project, args.location, args.port, key_file, write_private)
+    return serve(login, project, args.location, args.port, key_file, write_private)
 
 
 def build_parser() -> argparse.ArgumentParser:
     road = argparse.ArgumentParser(add_help=False)
     road.add_argument("--project", help="Google Cloud project ID (default: GOOGLE_CLOUD_PROJECT, then gcloud's)")
+    road.add_argument("--key-env", metavar="NAME",
+                      help="use the Google Cloud API key in this environment variable instead of a login")
     road.add_argument("--location", default="global", choices=LOCATIONS)
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)

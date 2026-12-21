@@ -1,8 +1,8 @@
 # Places to talk to Argon
 
-All of these need steps 1 to 3 of the skill first: a project with billing, `gcloud auth application-default login`, and one verified hello. Replace `PROJECT_ID`. Ask before editing a tool's settings, and back the file up.
+All of these need one verified hello first. Unless a section says otherwise, they use the login from `gcloud auth application-default login` and a project with billing. Replace `PROJECT_ID`. Ask before editing a tool's settings, and back the file up.
 
-**Contents:** [What has been tried](#what-has-been-tried) · [Hermes](#hermes-agent) · [Gemini CLI](#gemini-cli) · [Claude Code and Codex](#claude-code-and-codex) · [Any other app](#any-other-app-a-local-api) · [Your own code](#your-own-code) · [A fixed API key](#a-fixed-api-key)
+**Contents:** [What has been tried](#what-has-been-tried) · [Hermes](#hermes-agent) · [Gemini CLI](#gemini-cli) · [Claude Code and Codex](#claude-code-and-codex) · [Any other app](#any-other-app-a-local-api) · [Your own code](#your-own-code) · [With an API key](#with-an-api-key)
 
 ## What has been tried
 
@@ -15,6 +15,8 @@ All of these need steps 1 to 3 of the skill first: a project with billing, `gclo
 | Claude Code, carrying messages through this skill | works |
 | Codex, carrying messages through this skill | reads the skill correctly; the call itself is not tried yet |
 | Codex with Argon as its own model | not directly: Codex needs the Responses API, and Google's OpenAI-compatible address answers 404 for it |
+| An API key that is not bound to a service account | refused by Google, and `argon.py` says why |
+| An API key bound to a service account | documented by Google; not tried by us yet |
 | Windows, Linux | not tried yet |
 
 ## Hermes Agent
@@ -105,6 +107,31 @@ Things particular to him ([model page](https://docs.cloud.google.com/gemini/plat
 - Stream long replies: one reply is up to 65,536 tokens streamed, 32,768 otherwise.
 - In a conversation, send his earlier turns back with their `thoughtSignature` fields unchanged.
 
-## A fixed API key
+## With an API key
 
-Google Cloud can also issue [API keys for this platform](https://docs.cloud.google.com/gemini/platform/models/start/api-keys). We have not tried one with Argon, and the free express mode does not list him among its models. Anyone who gets hold of such a key can spend with it, so prefer `serve` for apps that insist on a key.
+For someone who already has a [Google Cloud API key for this platform](https://docs.cloud.google.com/gemini/platform/models/start/api-keys). No gcloud and no login are needed. `VERTEX_AI_API_KEY` stands for whatever variable holds it:
+
+```bash
+python3 <skill>/scripts/argon.py doctor --key-env VERTEX_AI_API_KEY
+python3 <skill>/scripts/argon.py say "MESSAGE" --chat novel --key-env VERTEX_AI_API_KEY
+```
+
+The key already belongs to a project, and that project pays. `serve` also takes `--key-env`, together with `--project PROJECT_ID`.
+
+In code, with Google's SDK:
+
+```python
+import os
+from google import genai
+
+client = genai.Client(vertexai=True, api_key=os.environ["VERTEX_AI_API_KEY"])
+```
+
+Which keys work:
+
+- **Bound to a service account:** the kind Google describes for this platform. The service account needs the role `roles/aiplatform.user`.
+- **Not bound:** refused with `API keys are not supported by this API`. We tried one. Many older keys are like this.
+- **From AI Studio:** refused in the same way. It opens the Gemini API, where Argon no longer lives.
+- **From free express mode:** Google's list of express models does not include Argon.
+
+If the key is refused, use the login. Making a new bound key takes more permissions, and anyone who gets hold of such a key can spend with it. Creating one is the person's decision.

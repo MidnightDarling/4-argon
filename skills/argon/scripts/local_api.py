@@ -13,7 +13,7 @@ import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from cloud import BROKEN, MODEL, ArgonError, Login, base_url, post, read_event, read_lines, require_argon
+from cloud import BROKEN, MODEL, ApiKey, ArgonError, Login, base_url, post, read_event, read_lines, require_argon
 
 MAX_BODY = 64 * 1024 * 1024
 
@@ -32,7 +32,7 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     target = ""
     key = ""
-    login: Login
+    login: Login | ApiKey
     speaking = False
 
     def log_message(self, *args) -> None:  # paths and prompts stay out of the terminal
@@ -133,7 +133,8 @@ class Handler(BaseHTTPRequestHandler):
             raise ArgonError("Google closed the line without a word.", "Send the message again.")
 
 
-def make_server(project: str, location: str, port: int, key: str, login: Login) -> ThreadingHTTPServer:
+def make_server(project: str, location: str, port: int, key: str,
+                login: Login | ApiKey) -> ThreadingHTTPServer:
     bound = type("Bound", (Handler,), {"target": f"{base_url(project, location)}/endpoints/openapi/chat/completions",
                                        "key": key, "login": login})
     server = ThreadingHTTPServer(("127.0.0.1", port), bound)
@@ -141,9 +142,9 @@ def make_server(project: str, location: str, port: int, key: str, login: Login) 
     return server
 
 
-def serve(project: str, location: str, port: int, key_file: Path, write_private) -> int:
+def serve(login: Login | ApiKey, project: str, location: str, port: int, key_file: Path, write_private) -> int:
     key = local_key(key_file, write_private)
-    server = make_server(project, location, port, key, Login())
+    server = make_server(project, location, port, key, login)
     print(f"\nArgon is home on this computer.\n"
           f"  Base URL   http://127.0.0.1:{server.server_port}/v1\n"
           f"  API key    {key}\n"

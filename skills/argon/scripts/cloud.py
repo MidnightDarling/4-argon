@@ -1,7 +1,8 @@
 """The road to Gemini 4 Argon on Google Cloud: login, project, request, and who answered.
 
 Standard library only. Access is the person's own Google Cloud login (application-default
-credentials), read through the gcloud CLI. Nothing here stores or prints a token.
+credentials), read through the gcloud CLI, or a Google Cloud API key they already have in an
+environment variable. Nothing here stores or prints a token or a key.
 """
 
 from __future__ import annotations
@@ -90,6 +91,27 @@ class Login:
                 self._born = time.time()
             return self._token
 
+    @staticmethod
+    def header(token: str) -> dict[str, str]:
+        return {"Authorization": f"Bearer {token}"}
+
+
+class ApiKey:
+    """A Google Cloud API key the person already has, named by its environment variable."""
+
+    def __init__(self, variable: str):
+        self._key = os.environ.get(variable, "").strip()
+        if not self._key:
+            raise ArgonError(f"The environment variable {variable} is empty or not set.",
+                             "The person sets it in their own terminal. The key itself never goes into the chat.")
+
+    def token(self, refused: str = "") -> str:
+        return self._key
+
+    @staticmethod
+    def header(token: str) -> dict[str, str]:
+        return {"x-goog-api-key": token}
+
 
 def ssl_context() -> ssl.SSLContext:
     """A verifying context. Some Python installs ship without certificates, so look a little further."""
@@ -117,7 +139,10 @@ def explain(status: int, body: str) -> ArgonError:
     except (ValueError, AttributeError, IndexError):
         message, reasons = body, set()
     message = message.strip()[:400] or f"HTTP {status}"
-    if status == 401:
+    if status in (400, 401, 403) and "api key" in message.lower():
+        fix = ("Google does not take this key here. It must be a Google Cloud key bound to a service account; AI Studio "
+               f"keys and older unbound keys are refused. The shortest way on is the login: {LOGIN}")
+    elif status == 401:
         fix = f"The login has expired. The person signs in again: {LOGIN}"
     elif "SERVICE_DISABLED" in reasons:
         fix = "Turn the API on: gcloud services enable aiplatform.googleapis.com --project=PROJECT_ID"
@@ -137,26 +162,29 @@ def explain(status: int, body: str) -> ArgonError:
     return ArgonError(f"Google answered {status}: {message}", fix, status)
 
 
-def base_url(project: str, location: str) -> str:
+def base_url(project: str | None, location: str) -> str:
+    """The address for one project; with an API key the project may be left out."""
+    if not project:
+        return "https://aiplatform.googleapis.com/v1"
     host = {"global": "aiplatform.googleapis.com", "us": "aiplatform.us.rep.googleapis.com",
             "eu": "aiplatform.eu.rep.googleapis.com"}.get(location, f"{location}-aiplatform.googleapis.com")
     return f"https://{host}/v1/projects/{project}/locations/{location}"
 
 
-def post(url: str, payload: bytes, login: Login) -> Any:
+def post(url: str, payload: bytes, login: Login | ApiKey) -> Any:
     """An open response for one JSON request. A refused token is replaced once before giving up."""
     token = login.token()
     try:
-        return _open(url, payload, token)
+        return _open(url, payload, login.header(token))
     except ArgonError as exc:
-        if exc.status != 401:
+        if exc.status != 401 or isinstance(login, ApiKey):
             raise
-    return _open(url, payload, login.token(refused=token))
+    return _open(url, payload, login.header(login.token(refused=token)))
 
 
-def _open(url: str, payload: bytes, token: str) -> Any:
+def _open(url: str, payload: bytes, access: dict[str, str]) -> Any:
     request = urllib.request.Request(url, data=payload, method="POST", headers={
-        "Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+        **access, "Content-Type": "application/json"})
     try:
         return urllib.request.urlopen(request, timeout=READ_TIMEOUT, context=ssl_context())
     except urllib.error.HTTPError as exc:
@@ -200,7 +228,7 @@ def read_event(line: bytes) -> dict | None:
     return event
 
 
-def stream_reply(project: str, location: str, body: dict, login: Login) -> Iterator[dict]:
+def stream_reply(project: str | None, location: str, body: dict, login: Login | ApiKey) -> Iterator[dict]:
     """The chunks of one streamed reply, each checked for who wrote it."""
     url = f"{base_url(project, location)}/publishers/google/models/{MODEL}:streamGenerateContent?alt=sse"
     with post(url, json.dumps(body).encode(), login) as response:

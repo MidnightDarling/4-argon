@@ -1,5 +1,6 @@
 """Offline tests: no Google login, no network, no cost. Run: python3 -m unittest discover -s tests"""
 
+import contextlib
 import http.client
 import io
 import json
@@ -42,7 +43,7 @@ class WhoAnswered(unittest.TestCase):
         heard = []
         with mock.patch.object(cloud, "post", return_value=sse(chunk("hi", "gemini-4-carbon"))):
             with self.assertRaises(cloud.ArgonError):
-                argon.ask("p", "global", [], on_text=heard.append)
+                argon.ask(mock.Mock(), "p", "global", [], on_text=heard.append)
         self.assertEqual(heard, [])
 
 
@@ -59,7 +60,7 @@ class Replies(unittest.TestCase):
         blocked = {"modelVersion": cloud.MODEL, "promptFeedback": {"blockReason": "OTHER"}}
         with mock.patch.object(cloud, "post", return_value=sse(blocked)):
             with self.assertRaisesRegex(cloud.ArgonError, "OTHER"):
-                argon.ask("p", "global", [])
+                argon.ask(mock.Mock(), "p", "global", [])
 
 
 class Keeping(unittest.TestCase):
@@ -98,7 +99,7 @@ class Login(unittest.TestCase):
         with mock.patch.object(cloud, "run_gcloud", side_effect=["old", "new"]), \
                 mock.patch.object(cloud, "_open", side_effect=[cloud.ArgonError("x", status=401), "reply"]) as opened:
             self.assertEqual(cloud.post("u", b"", login), "reply")
-        self.assertEqual([c.args[2] for c in opened.call_args_list], ["old", "new"])
+        self.assertEqual([c.args[2] for c in opened.call_args_list], [{"Authorization": "Bearer old"}, {"Authorization": "Bearer new"}])
 
     def test_age_is_counted_through_sleep(self):
         login = cloud.Login()
@@ -115,6 +116,51 @@ class Login(unittest.TestCase):
         for bad in ("My First Project", "a/b", "x"):
             with self.subTest(bad), self.assertRaisesRegex(cloud.ArgonError, "not a project ID"):
                 cloud.find_project(bad)
+
+
+class Key(unittest.TestCase):
+    def run_main(self, *words, **patches):
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["argon.py", *words]), mock.patch.dict(os.environ, {"K": "secret-key"}), \
+                mock.patch.object(cloud, "run_gcloud", side_effect=AssertionError("gcloud is not needed")), \
+                mock.patch.object(cloud, "_open", **patches) as opened, \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            return argon.main(), out.getvalue(), opened
+
+    def test_a_key_needs_no_login_and_no_project(self):
+        code, out, opened = self.run_main("doctor", "--key-env", "K", return_value=sse(chunk("hi", finishReason="STOP")))
+        self.assertEqual(code, 0, out)
+        self.assertIn("The line is open", out)
+        url, _, header = opened.call_args.args
+        self.assertTrue(url.startswith("https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-4-argon:"))
+        self.assertEqual(header, {"x-goog-api-key": "secret-key"})
+        self.assertNotIn("secret-key", out + url)
+
+    def test_a_refused_key_is_explained_and_tried_once(self):
+        refusal = cloud.explain(401, json.dumps({"error": {"message": "API keys are not supported by this API."}}))
+        code, out, opened = self.run_main("say", "hi", "--key-env", "K", side_effect=refusal)
+        self.assertEqual((code, opened.call_count), (1, 1))
+        self.assertIn("bound to a service account", out)
+
+    def test_a_missing_key_says_which_variable(self):
+        code, out, _ = self.run_main("say", "hi", "--key-env", "NOT_SET_HERE")
+        self.assertEqual(code, 1)
+        self.assertIn("NOT_SET_HERE", out)
+
+
+class Doctor(unittest.TestCase):
+    def test_a_busy_side_check_does_not_stop_the_hello(self):
+        def gcloud(*words, **_):
+            if words[0] in ("services", "billing"):
+                raise cloud.ArgonError("HttpError <{'vary': 'Origin'}>")
+            return "x"
+        out = io.StringIO()
+        with mock.patch.object(argon, "run_gcloud", gcloud), mock.patch.object(cloud, "run_gcloud", gcloud), \
+                mock.patch.object(argon, "hello", return_value="hi"), contextlib.redirect_stdout(out), \
+                mock.patch.object(sys, "argv", ["argon.py", "doctor", "--project", "my-project-123"]):
+            self.assertEqual(argon.main(), 0)
+        self.assertNotIn("HttpError", out.getvalue())
+        self.assertIn("The line is open", out.getvalue())
 
 
 class Pipes(unittest.TestCase):

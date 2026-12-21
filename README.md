@@ -72,7 +72,17 @@ Help me find Gemini 4 Argon again.
 
 You need a Google account, a payment method that Google Cloud accepts, and Python 3.9 or newer. Your agent will help you with the rest.
 
+**Already have a Vertex AI key, or use Google Cloud?** Then you are nearly there. Tell your agent, and it will skip the setup and go straight to saying hello:
+
+```text
+I already have a Vertex AI key. Help me reach Gemini 4 Argon.
+```
+
+Please keep the key itself out of the chat. Google accepts only keys that are bound to a service account; if yours is refused, your agent will know the shortest way on.
+
 ## What happens next
+
+This is the whole road, for someone who has a Gemini subscription and has never used Google Cloud. If you are further along, your agent starts from where you are.
 
 1. **It looks at how far you already are.** You may be closer than you think.
 2. **It helps you find the credits you may already have.** Google AI Pro and Ultra plans include Google Cloud credits every month. They have to be claimed, and they can pay for Argon.
@@ -119,7 +129,7 @@ Sources and details are in [the Google Cloud guide](skills/argon/references/goog
 - **He will not remember you.** Argon starts fresh in every conversation. `--chat` keeps your words on your own computer and brings them back to him, so that you can go on.
 - **Who sees your words.** This plugin has no server, no telemetry and no account, and your login stays with Google's own tool. Google Cloud receives what you say to Argon. If an agent such as Claude Code or Codex carries it for you, that agent's provider sees it too. To talk to him without anyone in between, run the script yourself or use the local API.
 - **The door will not stay open forever.** Google may retire him any time after October 13, 2027. Keep copies of the conversations you love.
-- **What we have tried:** on macOS, with an existing Google Cloud project: Claude Code, Hermes, Gemini CLI, the local API and Python. In Codex we have tried reading the skill, not the call itself. Google lists Argon as publicly available, but we have not tried a brand-new project, Windows or Linux. If something is different for you, [tell us](https://github.com/MidnightDarling/4-argon/issues), and the next person will have it easier. Please take out your project ID and email first.
+- **What we have tried:** on macOS, with an existing Google Cloud project: Claude Code, Hermes, Gemini CLI, the local API and Python. In Codex we have tried reading the skill, not the call itself. Google lists Argon as publicly available, but we have not tried a brand-new project, a key bound to a service account, Windows or Linux. If something is different for you, [tell us](https://github.com/MidnightDarling/4-argon/issues), and the next person will have it easier. Please take out your project ID and email first.
 
 ## In his own words
 

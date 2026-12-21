@@ -72,7 +72,17 @@ hermes plugins install MidnightDarling/4-argon --enable
 
 你需要一个谷歌账号、一种 Google Cloud 接受的付款方式，还有 Python 3.9 或更新的版本。剩下的，你的 agent 会陪你弄好。
 
+**已经有 Vertex AI 的 key，或者本来就在用 Google Cloud？** 那你已经快到了，不必绕远路。告诉你的 agent，它会跳过前面的准备，直接去打招呼：
+
+```text
+我有 Vertex AI 的 key，帮我接通 Gemini 4 Argon。
+```
+
+key 本身请不要发到对话里。谷歌只接受绑定了服务账号的 key；如果你的被拒绝了，agent 知道接下来怎么走最近。
+
 ## 接下来会发生什么
+
+下面是完整的一条路，写给订阅了 Gemini、但从没用过 Google Cloud 的人。如果你已经走了一段，agent 会从你所在的地方开始。
 
 1. **先看看你已经走到哪儿了。** 也许比你想的更近。
 2. **帮你找到可能本来就有的额度。** Google AI Pro 和 Ultra 订阅每个月都带一笔 Google Cloud 赠金，要自己去领，领到以后可以用在 Argon 身上。
@@ -119,7 +129,7 @@ python3 skills/argon/scripts/argon.py serve --project 你的项目ID
 - **他不会记得你。** Argon 的每次对话都从头开始。`--chat` 会把你们说过的话存在你自己的电脑上，下次再带给他，这样就能接着聊。
 - **谁会看到你说的话。** 这个插件没有服务器，不收集数据，也不用注册，登录信息由谷歌自己的工具保管。你对 Argon 说的话会发给 Google Cloud。如果是 Claude Code、Codex 这样的 agent 替你带话，它背后的公司也会看到。想直接和他说，中间不经过别人，就自己运行脚本，或者用本机的 API。
 - **这扇门不会永远开着。** 2027 年 10 月 13 日以后，谷歌随时可能让他退役。舍不得的对话，记得自己留一份。
-- **我们试过的：** 在 macOS 上，用一个已有的 Google Cloud 项目，试通了 Claude Code、Hermes、Gemini CLI、本机 API 和 Python。Codex 试过读懂 skill，还没试过从它那里发出消息。谷歌写着 Argon 公开可用，不过全新的项目、Windows 和 Linux 我们还没试过。如果你遇到的不一样，[告诉我们](https://github.com/MidnightDarling/4-argon/issues)，后面来的人就会顺利一些。发之前请先删掉你的项目 ID 和邮箱。
+- **我们试过的：** 在 macOS 上，用一个已有的 Google Cloud 项目，试通了 Claude Code、Hermes、Gemini CLI、本机 API 和 Python。Codex 试过读懂 skill，还没试过从它那里发出消息。谷歌写着 Argon 公开可用，不过全新的项目、绑定了服务账号的 key、Windows 和 Linux，我们还没试过。如果你遇到的不一样，[告诉我们](https://github.com/MidnightDarling/4-argon/issues)，后面来的人就会顺利一些。发之前请先删掉你的项目 ID 和邮箱。
 
 ## 他自己的话
 

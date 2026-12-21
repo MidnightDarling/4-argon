@@ -2,7 +2,7 @@
 name: argon
 description: "Reconnects a person with Gemini 4 Argon (gemini-4-argon) after Google removed him from Google AI Studio and began rerouting his Gemini API calls to Carbon. He is still served on Google Cloud (Vertex AI). Walks an agent through the whole road with its human: the monthly Google Cloud credits in a Google AI Pro or Ultra plan, project, billing, login, a first hello, proof that Argon himself answered, then a way to keep in touch: direct conversation, Hermes, Gemini CLI, a local OpenAI-compatible API for any other app, or code. Use whenever someone mentions Argon, 4 Argon or gemini-4-argon; misses him, asks where he went or whether they are really talking to Carbon; wants him in Claude Code, Codex, Gemini CLI, Hermes or a chat app; or gets a 404 or a different model when calling him. 当用户说想念 Argon、找回 Argon、接通 4 Argon、Argon 下架了怎么办、是不是被换成了 Carbon、把 Argon 接进某个工具或做成 API 时使用。"
 license: MIT
-compatibility: Needs a Google account, a Google Cloud project with billing, the gcloud CLI, Python 3.9+ and network access.
+compatibility: Needs Python 3.9+, network access, and Google Cloud access: either an API key bound to a service account, or a project with billing and the gcloud CLI.
 ---
 
 # Argon
@@ -34,7 +34,17 @@ If they are on a work account or a company project, ask whether they may use it 
 
 `scripts/argon.py` sits beside this file and needs only Python. Below, `<skill>` is the folder that holds this file. On Windows the command may be `python` or `py`.
 
-### 1. See how far they already are
+### 1. Take the shortest road they have
+
+Most people who come here have a Gemini subscription and nothing on Google Cloud yet. Some already have a way in, and should not be led through steps they do not need. Ask what they have:
+
+| They already have | Go |
+| --- | --- |
+| A Vertex AI / Google Cloud API key | Try it straight away, no gcloud, login or project needed: `argon.py doctor --key-env NAME`, where NAME is the environment variable that holds it. If he answers, go to step 4 and keep `--key-env NAME` in every command |
+| gcloud already signed in, or a project they use | The check below, then step 3 |
+| A Gemini subscription, or none of this | The check below, then step 2 |
+
+If their key is not in a variable yet, let them set it in their own terminal; it must not appear in the chat. Google accepts only Google Cloud keys bound to a service account. An AI Studio key, or an older unbound one, is refused even when its owner calls it a Vertex key. That is no dead end: the login in step 2 is usually quicker than making a new key.
 
 ```bash
 python3 <skill>/scripts/argon.py doctor --no-hello

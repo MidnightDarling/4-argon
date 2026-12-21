@@ -6,8 +6,9 @@ Run `argon.py doctor --project PROJECT_ID` and read the first line marked `--`. 
 | --- | --- | --- |
 | `no longer available to new users`, or advice to use `gemini-4-carbon` | The call went to the Gemini API, not Google Cloud | Use an `aiplatform.googleapis.com` address. No AI Studio key can fix this |
 | `The reply came from gemini-4-carbon` | The call was rerouted | Same as above. Do not present the reply as his |
+| `API keys are not supported by this API` | The key is not bound to a service account, or comes from AI Studio | Use the login: `gcloud auth application-default login`. See [harnesses.md](harnesses.md#with-an-api-key) |
 | No working Google Cloud login | The application login is missing or expired | The person runs `gcloud auth application-default login` |
-| API or Billing could not be checked, but Hello works | gcloud's own login is missing; Argon does not need it | Nothing. For the full check: `gcloud auth login` |
+| API or Billing `could not be looked at`, but Hello works | gcloud's own login is missing, or Google was busy; Argon does not need it | Nothing. For the full check: `gcloud auth login` |
 | 403 `SERVICE_DISABLED` | The API is off in this project | `gcloud services enable aiplatform.googleapis.com --project=PROJECT_ID`, then wait a few minutes |
 | 403 about billing | No active billing account | [google-cloud.md](google-cloud.md), step 2 |
 | 403 permission denied | The account has no role on the project | The project's owner grants `roles/aiplatform.user`, or the person uses their own project |
