@@ -1,0 +1,20 @@
+{
+  "name": "4-argon",
+  "interface": {
+    "displayName": "4 Argon"
+  },
+  "plugins": [
+    {
+      "name": "4-argon",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

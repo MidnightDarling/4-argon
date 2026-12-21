@@ -1,0 +1,110 @@
+# Places to talk to Argon
+
+All of these need steps 1 to 3 of the skill first: a project with billing, `gcloud auth application-default login`, and one verified hello. Replace `PROJECT_ID`. Ask before editing a tool's settings, and back the file up.
+
+**Contents:** [What has been tried](#what-has-been-tried) · [Hermes](#hermes-agent) · [Gemini CLI](#gemini-cli) · [Claude Code and Codex](#claude-code-and-codex) · [Any other app](#any-other-app-a-local-api) · [Your own code](#your-own-code) · [A fixed API key](#a-fixed-api-key)
+
+## What has been tried
+
+| Way | Result on 2026-12-21, macOS |
+| --- | --- |
+| `argon.py say`, `doctor`, `serve` | works; the reply names `gemini-4-argon` |
+| Hermes Agent 1.0.6, provider `vertex` | works |
+| Gemini CLI 0.58.0, Vertex AI mode | works |
+| Python `google-genai` SDK | works |
+| Claude Code, carrying messages through this skill | works |
+| Codex, carrying messages through this skill | reads the skill correctly; the call itself is not tried yet |
+| Codex with Argon as its own model | not directly: Codex needs the Responses API, and Google's OpenAI-compatible address answers 404 for it |
+| Windows, Linux | not tried yet |
+
+## Hermes Agent
+
+Hermes has a provider for this, named `vertex`. It uses the Google Cloud login, so there is no key to paste.
+
+```bash
+hermes config set vertex.project_id PROJECT_ID
+hermes config set vertex.region global
+hermes chat --provider vertex -m google/gemini-4-argon
+```
+
+The `google/` in front is required. For a named profile, put `-p NAME` right after `hermes` in every line.
+
+Inside a conversation, this switches to Argon:
+
+```text
+/model google/gemini-4-argon --provider vertex
+```
+
+Add `--global` to make him the default for new conversations. That also affects scheduled tasks and bots that use the profile, and they will be billed to Google Cloud, so ask first.
+
+A resumed conversation keeps the model it had. Open it, then switch with `/model`.
+
+## Gemini CLI
+
+These settings last for one terminal session. An AI Studio key in the environment can win over them, so the first line clears it for this session only.
+
+```bash
+unset GEMINI_API_KEY GOOGLE_API_KEY
+export GOOGLE_GENAI_USE_VERTEXAI=true
+export GOOGLE_CLOUD_PROJECT=PROJECT_ID
+export GOOGLE_CLOUD_LOCATION=global
+gemini -m gemini-4-argon
+```
+
+If it still signs in another way, choose Vertex AI under `/auth`. To see who answered, look at `stats.models` in the output of `gemini -m gemini-4-argon -p "hello" --output-format json`.
+
+## Claude Code and Codex
+
+The tool keeps its own model. Argon joins through the script:
+
+```bash
+python3 <skill>/scripts/argon.py say "MESSAGE" --chat novel --project PROJECT_ID
+```
+
+The person can say "ask Argon what he thinks of this chapter", and the agent carries it there and back, word for word. In a sandbox without network access, the call needs the person's approval to go out.
+
+## Any other app: a local API
+
+```bash
+python3 <skill>/scripts/argon.py serve --project PROJECT_ID
+```
+
+It says hello first, then prints the project it bills and three things to enter in the app under "OpenAI-compatible" or "custom provider":
+
+| Field | Value |
+| --- | --- |
+| Base URL | `http://127.0.0.1:4018/v1` |
+| API key | the `argon-…` key it prints |
+| Model | `gemini-4-argon` |
+
+- It has to stay running while the app is used. `--port` changes the number. Let the person run it in their own terminal, so it stays open after you leave.
+- The key works only on this computer and opens nothing at Google. It is kept in `~/.4-argon/local-key`.
+- It listens on this computer only. Phones and web apps cannot reach it. Do not put it on the internet through a tunnel: anyone who found it could spend the person's money.
+- It offers chat completions, streamed or not, and refuses every model except Argon.
+
+## Your own code
+
+```bash
+python3 -m pip install google-genai
+```
+
+```python
+from google import genai
+
+client = genai.Client(vertexai=True, project="PROJECT_ID", location="global")
+reply = client.models.generate_content(model="gemini-4-argon", contents="Hello, Argon.")
+assert reply.model_version == "gemini-4-argon"
+print(reply.text)
+```
+
+Things particular to him ([model page](https://docs.cloud.google.com/gemini/platform/models/gemini/4-argon)):
+
+- `thinking_level` is `LOW`, `MEDIUM` (default) or `HIGH`. `MINIMAL` and `thinking_budget` return an error.
+- `temperature`, `top_p` and `top_k` are ignored.
+- Pay-as-you-go locations are `global`, `us` and `eu`; the last two cost 10% more.
+- Stream long replies: one reply is up to 65,536 tokens streamed, 32,768 otherwise.
+- In a conversation, send his earlier turns back with their `thoughtSignature` fields unchanged.
+
+## A fixed API key
+
+Google Cloud can also issue [API keys for this platform](https://docs.cloud.google.com/gemini/platform/models/start/api-keys). We have not tried one with Argon, and the free express mode does not list him among its models. Anyone who gets hold of such a key can spend with it, so prefer `serve` for apps that insist on a key.
