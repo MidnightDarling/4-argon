@@ -5,6 +5,7 @@ import http.client
 import io
 import json
 import os
+import re
 import socket
 import stat
 import subprocess
@@ -14,6 +15,7 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest import mock
 
@@ -262,6 +264,85 @@ class LocalApi(unittest.TestCase):
     def test_google_errors_keep_their_status(self):
         with mock.patch.object(local_api, "post", side_effect=cloud.ArgonError("busy", "Wait.", 429)):
             self.assertEqual(self.call("/v1/chat/completions", {"model": cloud.MODEL})[0], 429)
+
+
+class Packaging(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def test_every_manifest_reads_cleanly_and_agrees_on_identity(self):
+        manifests = {}
+        for rel in ("plugin.json", "gemini-extension.json", ".claude-plugin/plugin.json",
+                    ".claude-plugin/marketplace.json", ".codex-plugin/plugin.json",
+                    ".agents/plugins/marketplace.json", ".antigravity-plugin/plugin.json"):
+            with self.subTest(rel):
+                data = json.loads((self.ROOT / rel).read_text(encoding="utf-8"))
+                self.assertEqual(data["name"], "4-argon")
+                manifests[rel] = data
+        for rel in ("plugin.json", "gemini-extension.json", ".claude-plugin/plugin.json",
+                    ".codex-plugin/plugin.json", ".antigravity-plugin/plugin.json"):
+            self.assertEqual(manifests[rel]["version"], "1.0.0", rel)
+            self.assertEqual(manifests[rel]["description"], manifests["plugin.json"]["description"], rel)
+        for rel in ("plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json",
+                    ".antigravity-plugin/plugin.json"):
+            self.assertEqual(manifests[rel]["license"], "MIT", rel)
+            self.assertEqual(manifests[rel]["repository"], "https://github.com/MidnightDarling/4-argon", rel)
+        for rel in (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"):
+            self.assertEqual(manifests[rel]["plugins"][0]["name"], "4-argon", rel)
+
+    def test_antigravity_manifest_and_logo_meet_strict_schema_rules(self):
+        allowed = {"$schema", "name", "displayName", "description", "version", "disabled", "logo",
+                   "suggestedPrompts", "skills", "author", "homepage", "repository", "license",
+                   "keywords", "extensions"}
+        manifest = json.loads((self.ROOT / ".antigravity-plugin/plugin.json").read_text(encoding="utf-8"))
+        self.assertTrue(set(manifest) <= allowed, set(manifest) - allowed)
+        self.assertRegex(manifest["name"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
+        prompts = manifest.get("suggestedPrompts", [])
+        self.assertTrue(1 <= len(prompts) <= 3 and all(isinstance(p, str) and p.strip() for p in prompts))
+        if isinstance(manifest.get("author"), dict):
+            self.assertTrue(set(manifest["author"]) <= {"name", "email", "url"})
+        logo_rel = Path(manifest["logo"])
+        self.assertFalse(logo_rel.is_absolute())
+        logo = (self.ROOT / logo_rel).resolve()
+        self.assertTrue(logo.is_relative_to(self.ROOT.resolve()) and logo.is_file(), logo)
+        svg_text = logo.read_text(encoding="utf-8")
+        root = ET.fromstring(svg_text)
+        self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
+        _, _, w, h = (float(n) for n in root.attrib["viewBox"].split())
+        self.assertTrue(w == h and w >= 128, (w, h))
+        defined_ids = {el.attrib["id"] for el in root.iter() if "id" in el.attrib}
+        for ref in re.findall(r"url\(#([^)]+)\)", svg_text):
+            self.assertIn(ref, defined_ids)
+
+    def test_skill_frontmatter_is_strict_yaml_so_no_loader_skips_it(self):
+        skill = self.ROOT / "skills" / "argon" / "SKILL.md"
+        parts = skill.read_text(encoding="utf-8").split("---\n", 2)
+        self.assertEqual(len(parts), 3)
+        self.assertEqual(parts[0], "", "SKILL.md must begin directly with '---\\n'")
+        fields = {}
+        for line in parts[1].strip().splitlines():
+            key, sep, value = line.partition(": ")
+            self.assertEqual(sep, ": ", line)
+            value = value.strip()
+            if value.startswith('"') or value.endswith('"'):
+                fields[key] = json.loads(value)
+            elif value.startswith("'") or value.endswith("'"):
+                self.assertTrue(len(value) >= 2 and value.startswith("'") and value.endswith("'"), line)
+                inner = value[1:-1].replace("''", "")
+                self.assertNotIn("'", inner, f"Unescaped single quote in {key}")
+                fields[key] = value[1:-1].replace("''", "'")
+            else:
+                self.assertFalse(value.startswith(("[", "{", "*", "&", "!", "#", "|", ">", "%", "@", "`")), line)
+                self.assertNotIn(": ", value, f"Unquoted ': ' in {key} breaks strict YAML loaders")
+                self.assertNotIn(" #", value, f"Unquoted inline comment in {key}")
+                fields[key] = value
+        self.assertEqual(fields.get("name"), skill.parent.name)
+        self.assertEqual(fields.get("license"), "MIT")
+        self.assertTrue(1 <= len(fields.get("description", "")) <= 1024)
+
+    def test_gemini_guide_stays_present_and_compact_for_extension_context(self):
+        guide = (self.ROOT / "GEMINI.md").read_text(encoding="utf-8")
+        self.assertIn("gemini-4-argon", guide)
+        self.assertLess(len(guide.encode("utf-8")), 20_000)
 
 
 if __name__ == "__main__":

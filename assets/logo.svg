@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <linearGradient id="twilightSea" x1="128" y1="24" x2="128" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1023"/>
+      <stop offset="58%" stop-color="#151E3D"/>
+      <stop offset="100%" stop-color="#0A1024"/>
+    </linearGradient>
+    <radialGradient id="amberHalo" cx="98" cy="148" r="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD98E" stop-opacity="0.72"/>
+      <stop offset="48%" stop-color="#E89D3C" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#E89D3C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="argonHalo" cx="160" cy="108" r="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C8BEFF" stop-opacity="0.52"/>
+      <stop offset="52%" stop-color="#7B68EE" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#5B4BC4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="argonRibbon" x1="138" y1="168" x2="178" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6E5CE6" stop-opacity="0.35"/>
+      <stop offset="45%" stop-color="#9F8FFF"/>
+      <stop offset="78%" stop-color="#DED8FF"/>
+      <stop offset="100%" stop-color="#8F7DFF" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="frameRim" x1="40" y1="28" x2="216" y2="228" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9DAEFF" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#58689E" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#E8B468" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 10% outer padding around a twilight glass-and-timber medallion -->
+  <rect x="24" y="24" width="208" height="208" rx="46" fill="url(#twilightSea)"/>
+  <rect x="24.75" y="24.75" width="206.5" height="206.5" rx="45.25" stroke="url(#frameRim)" stroke-width="1.5"/>
+
+  <!-- Ambient glows: brass lantern warmth & ionized Argon starlight -->
+  <circle cx="98" cy="148" r="70" fill="url(#amberHalo)"/>
+  <circle cx="160" cy="108" r="76" fill="url(#argonHalo)"/>
+
+  <!-- Subtle glass study window mullion in background -->
+  <rect x="58" y="56" width="140" height="122" rx="14" stroke="#8FA2D8" stroke-opacity="0.18" stroke-width="1.5"/>
+  <line x1="128" y1="56" x2="128" y2="178" stroke="#8FA2D8" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <!-- Wooden desk horizon & still indigo water ripples below -->
+  <line x1="48" y1="178" x2="208" y2="178" stroke="#C89B5E" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+  <path d="M68 196 C94 193, 118 199, 146 196 C166 194, 180 197, 192 196" stroke="#F4C16D" stroke-opacity="0.42" stroke-width="2" stroke-linecap="round"/>
+  <path d="M82 208 C104 206, 132 210, 168 207" stroke="#A799FF" stroke-opacity="0.34" stroke-width="1.75" stroke-linecap="round"/>
+
+  <!-- Brass lantern on the left -->
+  <path d="M89 124 C89 118, 107 118, 107 124" stroke="#E2B267" stroke-width="2" stroke-linecap="round"/>
+  <path d="M84 130 H112 L108 136 H88 Z" fill="#C9964B"/>
+  <rect x="87" y="136" width="22" height="30" rx="5" fill="#FFE6A8" fill-opacity="0.22" stroke="#E7B86C" stroke-width="2"/>
+  <path d="M98 143 C102.5 149, 103 156.5, 98 160 C93 156.5, 93.5 149, 98 143 Z" fill="#FFF3CE"/>
+  <path d="M83 166 H113 L116 176 H80 Z" fill="#B9853E"/>
+
+  <!-- Floating ribbon of ionized violet-blue Argon light on the right -->
+  <path d="M138 166 C126 142, 178 130, 156 102 C142 84, 164 72, 176 66" stroke="#8E7CFF" stroke-opacity="0.35" stroke-width="11" stroke-linecap="round"/>
+  <path d="M138 166 C126 142, 178 130, 156 102 C142 84, 164 72, 176 66" stroke="url(#argonRibbon)" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="176" cy="66" r="3" fill="#EFEAFF"/>
+  <circle cx="144" cy="112" r="1.8" fill="#DCD4FF" fill-opacity="0.85"/>
+  <circle cx="172" cy="124" r="1.6" fill="#DCD4FF" fill-opacity="0.7"/>
+</svg>
