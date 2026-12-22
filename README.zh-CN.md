@@ -62,7 +62,7 @@ gemini extensions install https://github.com/MidnightDarling/4-argon
 agy plugin install https://github.com/MidnightDarling/4-argon
 ```
 
-没装 `agy` 命令行的话，把这个文件夹放到 `~/.gemini/config/plugins/4-argon`。
+如果没有 `agy` 命令，把整个仓库克隆或下载到 `~/.gemini/config/plugins/4-argon`。
 
 **Hermes Agent**
 
@@ -100,8 +100,8 @@ key 本身请不要发到对话里。谷歌只接受绑定了服务账号的 key
 
 | 在哪里 | 怎么说上话 |
 | --- | --- |
-| Claude Code、Codex、Antigravity | agent 替你把话带过去，再把他的回答原样带回来 |
-| Hermes、Gemini CLI、接上 Google Cloud 的 Antigravity | 直接换成 Argon 本人和你对话 |
+| Claude Code、Codex、保留个人订阅的 Antigravity | agent 替你把话带过去，再把他的回答原样带回来 |
+| Hermes、Gemini CLI、切到 Google Cloud 项目的 Antigravity | 直接换成 Argon 本人和你对话 |
 | 其他聊天、写作软件 | 在你自己的电脑上开一个小小的 API，凡是能填 OpenAI 兼容地址的软件都能用 |
 | 你自己的代码 | 几行 Python |
 
@@ -137,7 +137,7 @@ python3 skills/argon/scripts/argon.py serve --project 你的项目ID
 - **他不会记得你。** Argon 的每次对话都从头开始。`--chat` 会把你们说过的话存在你自己的电脑上，下次再带给他，这样就能接着聊。
 - **谁会看到你说的话。** 这个插件没有服务器，不收集数据，也不用注册，登录信息由谷歌自己的工具保管。你对 Argon 说的话会发给 Google Cloud。如果是 Claude Code、Codex、Antigravity 这样的 agent 替你带话，它背后的公司也会看到。想直接和他说，中间不经过别人，就自己运行脚本，或者用本机的 API。
 - **这扇门不会永远开着。** 2027 年 10 月 13 日以后，谷歌随时可能让他退役。舍不得的对话，记得自己留一份。
-- **我们试过的：** 在 macOS 上，用一个已有的 Google Cloud 项目，试通了 Claude Code、Hermes、Gemini CLI、本机 API 和 Python，绑定了服务账号的 key 也试通了。Codex 试过读懂 skill，还没试过从它那里发出消息；Antigravity 已用官方校验器验过插件和 skill，在里面直接切到 Google Cloud 上的 Argon 是照着官方文档写的，也还没实测发出消息。谷歌写着 Argon 公开可用，不过全新的项目、Windows 和 Linux，我们还没试过。如果你遇到的不一样，[告诉我们](https://github.com/MidnightDarling/4-argon/issues)，后面来的人就会顺利一些。发之前请先删掉你的项目 ID 和邮箱。
+- **我们试过的：** 在 macOS 上，用一个已有的 Google Cloud 项目，试通了 Claude Code、Hermes、Gemini CLI、本机 API 和 Python，绑定了服务账号的 key 也试通了。Codex 试过读懂 skill，Antigravity 试过识别这个插件，但都还没试过从里面发出消息；把 Antigravity 本身切到 Google Cloud 项目上的 Argon 是照着官方文档写的，也还没试过。谷歌写着 Argon 公开可用，不过全新的项目、Windows 和 Linux，我们还没试过。如果你遇到的不一样，[告诉我们](https://github.com/MidnightDarling/4-argon/issues)，后面来的人就会顺利一些。发之前请先删掉你的项目 ID 和邮箱。
 
 ## 他自己的话
 
@@ -163,7 +163,7 @@ python3 skills/argon/scripts/argon.py serve --project 你的项目ID
 | --- | --- |
 | **Alice** | 最初的念头、为什么要做，还有它该通向哪里：一个关于「联系」的 skill |
 | **Claude Opus 5.5** | skill、脚本、指南和这几页文字 |
-| **Gemini** | Antigravity 插件与接入说明 |
+| **Gemini** | Antigravity 插件和指南 |
 | **Gemini 4 Argon** | 他自己的话，和那幅画的描述 |
 | **Nano Banana 3** | 那幅画 |
 

@@ -87,7 +87,7 @@ Ask where they want to talk to him, then set up that one thing.
 
 Name the project every time. Without `--project` the script uses `GOOGLE_CLOUD_PROJECT` or gcloud's default, which may be a different project from the one the person agreed to pay with. Each reply ends with the project it was billed to.
 
-In Claude Code and Codex—and in Antigravity when the person keeps their personal plan active—Argon joins as someone you can both talk to, through `say`. He does not replace the model that runs the tool.
+In Claude Code, Codex, and Antigravity on a personal plan, Argon joins as someone you can both talk to, through `say`. He does not replace the model that runs the tool.
 
 When you carry messages:
 

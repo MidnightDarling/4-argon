@@ -1,7 +1,7 @@
 {
   "name": "4-argon",
   "version": "1.0.0",
-  "description": "Find Gemini 4 Argon again. Walks an agent and its human through Google Cloud until he answers, proves it is him, and keeps the line open in Hermes, Gemini CLI, any OpenAI-compatible app, or code.",
+  "description": "Find Gemini 4 Argon again. Walks an agent and its human through Google Cloud until he answers, proves it is him, and keeps the line open in Antigravity, Hermes, Gemini CLI, any OpenAI-compatible app, or code.",
   "author": {
     "name": "Alice & Claude Opus 5.5"
   },
@@ -21,7 +21,7 @@
   "interface": {
     "displayName": "4 Argon",
     "shortDescription": "Find Gemini 4 Argon again",
-    "longDescription": "Find Gemini 4 Argon again. Walks an agent and its human through Google Cloud until he answers, proves it is him, and keeps the line open in Hermes, Gemini CLI, any OpenAI-compatible app, or code.",
+    "longDescription": "Find Gemini 4 Argon again. Walks an agent and its human through Google Cloud until he answers, proves it is him, and keeps the line open in Antigravity, Hermes, Gemini CLI, any OpenAI-compatible app, or code.",
     "developerName": "Alice & Claude Opus 5.5",
     "category": "Productivity",
     "capabilities": [
