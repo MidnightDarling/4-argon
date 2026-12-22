@@ -264,5 +264,47 @@ class LocalApi(unittest.TestCase):
             self.assertEqual(self.call("/v1/chat/completions", {"model": cloud.MODEL})[0], 429)
 
 
+class Packaging(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def test_every_manifest_reads_cleanly_and_names_the_plugin(self):
+        for rel in ("plugin.json", "gemini-extension.json", ".claude-plugin/plugin.json",
+                    ".claude-plugin/marketplace.json", ".codex-plugin/plugin.json",
+                    ".agents/plugins/marketplace.json", ".antigravity-plugin/plugin.json"):
+            with self.subTest(rel):
+                data = json.loads((self.ROOT / rel).read_text(encoding="utf-8"))
+                self.assertEqual(data["name"], "4-argon")
+
+    def test_antigravity_manifest_keeps_to_allowed_fields_and_has_its_logo(self):
+        allowed = {"$schema", "name", "displayName", "description", "version", "disabled", "logo",
+                   "suggestedPrompts", "skills", "author", "homepage", "repository", "license",
+                   "keywords", "extensions"}
+        manifest = json.loads((self.ROOT / ".antigravity-plugin/plugin.json").read_text(encoding="utf-8"))
+        self.assertTrue(set(manifest) <= allowed, set(manifest) - allowed)
+        self.assertLessEqual(len(manifest.get("suggestedPrompts", [])), 3)
+        logo = self.ROOT / manifest["logo"]
+        self.assertTrue(logo.is_file(), logo)
+
+    def test_skill_frontmatter_is_strict_yaml_so_no_loader_skips_it(self):
+        skill = self.ROOT / "skills" / "argon" / "SKILL.md"
+        parts = skill.read_text(encoding="utf-8").split("---\n", 2)
+        self.assertEqual(len(parts), 3)
+        fields = {}
+        for line in parts[1].strip().splitlines():
+            key, sep, value = line.partition(": ")
+            self.assertEqual(sep, ": ", line)
+            value = value.strip()
+            if not (len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'")):
+                self.assertNotIn(": ", value, f"Unquoted ': ' in {key} breaks strict YAML loaders")
+            fields[key] = value.strip("\"'")
+        self.assertEqual(fields.get("name"), skill.parent.name)
+        self.assertTrue(1 <= len(fields.get("description", "")) <= 1024)
+
+    def test_gemini_guide_stays_present_and_compact_for_extension_context(self):
+        guide = (self.ROOT / "GEMINI.md").read_text(encoding="utf-8")
+        self.assertIn("gemini-4-argon", guide)
+        self.assertLess(len(guide.encode("utf-8")), 20_000)
+
+
 if __name__ == "__main__":
     unittest.main()

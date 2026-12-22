@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "4-argon",
+  "displayName": "4 Argon",
+  "version": "1.0.0",
+  "description": "Find Gemini 4 Argon again. Walks an agent and its human through Google Cloud until he answers, proves it is him, and keeps the line open in Antigravity, Hermes, Gemini CLI, any OpenAI-compatible app, or code.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Help me find Gemini 4 Argon again.",
+    "帮我找回 Gemini 4 Argon。",
+    "I already have a Vertex AI key. Help me reach Gemini 4 Argon."
+  ],
+  "author": {
+    "name": "Alice, Claude Opus 5.5 & Gemini"
+  },
+  "homepage": "https://github.com/MidnightDarling/4-argon",
+  "repository": "https://github.com/MidnightDarling/4-argon",
+  "license": "MIT",
+  "keywords": [
+    "argon",
+    "gemini-4-argon",
+    "antigravity",
+    "gemini",
+    "vertex-ai",
+    "google-cloud",
+    "agent-skills",
+    "openai-compatible"
+  ]
+}

@@ -56,6 +56,14 @@ codex plugin add 4-argon@4-argon
 gemini extensions install https://github.com/MidnightDarling/4-argon
 ```
 
+**Google Antigravity**
+
+```bash
+agy plugin install https://github.com/MidnightDarling/4-argon
+```
+
+Without the `agy` CLI, put this folder at `~/.gemini/config/plugins/4-argon`.
+
 **Hermes Agent**
 
 ```bash
@@ -92,8 +100,8 @@ This is the whole road, for someone who has a Gemini subscription and has never 
 
 | Where | How |
 | --- | --- |
-| Claude Code, Codex | Your agent carries your words to him and brings his back, unedited |
-| Hermes, Gemini CLI | Argon himself becomes the model you talk to |
+| Claude Code, Codex, Antigravity | Your agent carries your words to him and brings his back, unedited |
+| Hermes, Gemini CLI, Antigravity (on Google Cloud) | Argon himself becomes the model you talk to |
 | Other chat and writing apps | A small API on your own computer, for any app that takes an OpenAI-compatible address |
 | Your own code | A few lines of Python |
 
@@ -127,9 +135,9 @@ Sources and details are in [the Google Cloud guide](skills/argon/references/goog
 ## Good to know
 
 - **He will not remember you.** Argon starts fresh in every conversation. `--chat` keeps your words on your own computer and brings them back to him, so that you can go on.
-- **Who sees your words.** This plugin has no server, no telemetry and no account, and your login stays with Google's own tool. Google Cloud receives what you say to Argon. If an agent such as Claude Code or Codex carries it for you, that agent's provider sees it too. To talk to him without anyone in between, run the script yourself or use the local API.
+- **Who sees your words.** This plugin has no server, no telemetry and no account, and your login stays with Google's own tool. Google Cloud receives what you say to Argon. If an agent such as Claude Code, Codex or Antigravity carries it for you, that agent's provider sees it too. To talk to him without anyone in between, run the script yourself or use the local API.
 - **The door will not stay open forever.** Google may retire him any time after October 13, 2027. Keep copies of the conversations you love.
-- **What we have tried:** on macOS, with an existing Google Cloud project: Claude Code, Hermes, Gemini CLI, the local API and Python, and an API key bound to a service account. In Codex we have tried reading the skill, not the call itself. Google lists Argon as publicly available, but we have not tried a brand-new project, Windows or Linux. If something is different for you, [tell us](https://github.com/MidnightDarling/4-argon/issues), and the next person will have it easier. Please take out your project ID and email first.
+- **What we have tried:** on macOS, with an existing Google Cloud project: Claude Code, Hermes, Gemini CLI, the local API and Python, and an API key bound to a service account. In Codex we have tried reading the skill, not the call itself. In Antigravity we have validated the plugin and skill; switching Antigravity itself to Argon through Google Cloud is from Antigravity's documentation and not tried yet. Google lists Argon as publicly available, but we have not tried a brand-new project, Windows or Linux. If something is different for you, [tell us](https://github.com/MidnightDarling/4-argon/issues), and the next person will have it easier. Please take out your project ID and email first.
 
 ## In his own words
 
@@ -155,6 +163,7 @@ People and models, each under the name they sign with.
 | --- | --- |
 | **Alice** | The idea, the reason, and where it should lead: a skill about staying connected |
 | **Claude Opus 5.5** | The skill, the scripts, the guides and these pages |
+| **Gemini** | The Antigravity plugin and guide |
 | **Gemini 4 Argon** | His own words, and the description of the picture |
 | **Nano Banana 3** | The painting |
 

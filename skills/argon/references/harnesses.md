@@ -2,7 +2,7 @@
 
 All of these need one verified hello first. Unless a section says otherwise, they use the login from `gcloud auth application-default login` and a project with billing. Replace `PROJECT_ID`. Ask before editing a tool's settings, and back the file up.
 
-**Contents:** [What has been tried](#what-has-been-tried) · [Hermes](#hermes-agent) · [Gemini CLI](#gemini-cli) · [Claude Code and Codex](#claude-code-and-codex) · [Any other app](#any-other-app-a-local-api) · [Your own code](#your-own-code) · [With an API key](#with-an-api-key)
+**Contents:** [What has been tried](#what-has-been-tried) · [Hermes](#hermes-agent) · [Gemini CLI](#gemini-cli) · [Google Antigravity](#google-antigravity) · [Claude Code and Codex](#claude-code-and-codex) · [Any other app](#any-other-app-a-local-api) · [Your own code](#your-own-code) · [With an API key](#with-an-api-key)
 
 ## What has been tried
 
@@ -15,6 +15,8 @@ All of these need one verified hello first. Unless a section says otherwise, the
 | Claude Code, carrying messages through this skill | works |
 | Codex, carrying messages through this skill | reads the skill correctly; the call itself is not tried yet |
 | Codex with Argon as its own model | not directly: Codex needs the Responses API, and Google's OpenAI-compatible address answers 404 for it |
+| Google Antigravity (`agy` 1.6.1), loading this plugin | `agy plugin validate` passes with `argon` discovered; the call itself is not tried yet |
+| Google Antigravity with Argon as its own model | documented on Google's Google Cloud project (`Gemini platform API` / ADC) path; not tried yet |
 | An API key that is not bound to a service account | refused by Google, and `argon.py` says why |
 | An API key bound to a service account | works in `argon.py`, `serve`, Gemini CLI and the Python SDK, without gcloud or a login |
 | The same key typed straight into an OpenAI-compatible app | refused: such apps send it as a bearer token, which Google does not take. Use `serve` |
@@ -55,6 +57,25 @@ gemini -m gemini-4-argon
 ```
 
 If it still signs in another way, choose Vertex AI under `/auth`. To see who answered, look at `stats.models` in the output of `gemini -m gemini-4-argon -p "hello" --output-format json`.
+
+## Google Antigravity
+
+Antigravity no longer offers Argon on Free, Google AI Plus, Google AI Pro or Google AI Ultra plans, and **Settings > Models > API Keys** in the desktop app talks only to the Gemini API (AI Studio), where Argon is gone.
+
+There are two ways to talk to him from Antigravity:
+
+- **Keep your personal plan active, and talk through `argon.py say`** (like Claude Code and Codex below). Your everyday Antigravity sessions stay on your Pro or Ultra quota, and only the messages carried to Argon bill Google Cloud.
+- **Connect Antigravity itself to your Google Cloud project**, where Antigravity's documentation (read on 2026-12-22) still lists **Gemini Argon** (`gemini-4-argon`) under the **Gemini Platform API** (`aiplatform.googleapis.com`):
+  - **Antigravity App:** open **Settings > Account**, click **Manage** next to **Your plan**, choose **Use a Google Cloud project ID** → **Gemini platform API**, enter `PROJECT_ID` and **Global**, then pick **Gemini Argon** in the model selector.
+  - **Antigravity CLI (`agy`):** after `gcloud auth application-default login --project PROJECT_ID`:
+
+    ```bash
+    AGY_ADC_AUTH=true GOOGLE_CLOUD_QUOTA_PROJECT=PROJECT_ID GOOGLE_CLOUD_LOCATION=global agy --model gemini-4-argon
+    ```
+
+    Or run `/logout`, sign in again, and choose **Other billing options** → **Pay As You Go** with `PROJECT_ID` and `global`.
+
+Explain first before switching the whole app: while Antigravity is bound to a Google Cloud project, every turn and background helper model in Antigravity bills that project (credits first, then card) rather than a personal subscription. Switch back under **Settings > Account > Manage** in the App, or unset `AGY_ADC_AUTH` in the CLI, when done.
 
 ## Claude Code and Codex
 
